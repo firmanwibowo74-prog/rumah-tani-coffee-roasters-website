@@ -1,0 +1,79 @@
+[
+  {
+    "id": "sumatra-gayo",
+    "name": "Sumatra Gayo",
+    "category": [
+      "espresso",
+      "filter"
+    ],
+    "description": "Kopi dengan karakter manis, body tebal, dan nuansa cokelat serta rempah.",
+    "origin": "Aceh, Indonesia",
+    "process": "Washed",
+    "variety": "Ateng",
+    "notes": "Dark chocolate, spice, brown sugar",
+    "prices": {
+      "200": "85000",
+      "500": "195000",
+      "1000": "360000"
+    },
+    "image": "assets/coffee-placeholder.svg",
+    "featured": true
+  },
+  {
+    "id": "java-ijen",
+    "name": "Java Ijen",
+    "category": [
+      "espresso"
+    ],
+    "description": "Karakter seimbang dengan rasa karamel, kacang, dan sentuhan buah.",
+    "origin": "Bondowoso, Indonesia",
+    "process": "Natural",
+    "variety": "Typica",
+    "notes": "Caramel, almond, citrus",
+    "prices": {
+      "200": "75000",
+      "500": "175000",
+      "1000": "330000"
+    },
+    "image": "assets/coffee-placeholder.svg",
+    "featured": true
+  },
+  {
+    "id": "bali-kintamani",
+    "name": "Bali Kintamani",
+    "category": [
+      "filter"
+    ],
+    "description": "Profil cerah dan bersih, cocok untuk seduhan manual.",
+    "origin": "Kintamani, Bali",
+    "process": "Honey",
+    "variety": "Kopyol",
+    "notes": "Orange, floral, honey",
+    "prices": {
+      "200": "90000",
+      "500": "210000",
+      "1000": "390000"
+    },
+    "image": "assets/coffee-placeholder.svg",
+    "featured": true
+  },
+  {
+    "id": "drip-bag",
+    "name": "Drip Bag Coffee",
+    "category": [
+      "other"
+    ],
+    "description": "Kopi praktis untuk dinikmati kapan saja. Detail isi dan harga dapat diperbarui.",
+    "origin": "Rumah Tani Selection",
+    "process": "Roasted",
+    "variety": "Seasonal",
+    "notes": "Practical daily coffee",
+    "prices": {
+      "200": "65000",
+      "500": "",
+      "1000": ""
+    },
+    "image": "assets/coffee-placeholder.svg",
+    "featured": false
+  }
+]
