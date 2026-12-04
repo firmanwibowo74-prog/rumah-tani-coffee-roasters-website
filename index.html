@@ -21,6 +21,7 @@ header{position:sticky;top:0;background:#fffdf9ed;backdrop-filter:blur(12px);z-i
 <section class="section" id="catalog"><div class="wrap sectionHead"><div class="eyebrow">Coffee catalogue</div><h2>Katalog Produk PDF</h2><p>Unduh katalog lengkap Rumah Tani Coffee Roasters.</p><a class="btn outline" id="pdfLink" href="#" target="_blank" rel="noopener">Lihat / Unduh Katalog PDF</a><p class="notice">Tambahkan file katalog bernama <b>katalog-rumah-tani.pdf</b> ke folder website untuk mengaktifkan tombol ini.</p></div></section>
 <section class="section contact" id="contact"><div class="wrap contactGrid"><div><div class="eyebrow" style="color:#d9b995">Stay connected</div><h2>Secangkir kopi, lebih dekat.</h2><p class="muted">Hubungi kami untuk informasi produk, pemesanan, dan kerja sama.</p><div class="actions"><a class="btn" style="background:#f7f3ed;color:#4a3025;border-color:#f7f3ed" id="contactWa" href="#">Chat WhatsApp</a></div></div><div><h3 style="font:24px Georgia,serif">Rumah Tani Coffee Roasters</h3><p class="muted" id="address">Alamat usaha dapat ditambahkan di pengaturan website.</p><div class="socials"><a href="https://www.instagram.com/rumahtanicoffee/" target="_blank" rel="noopener">Instagram @rumahtanicoffee</a><a href="https://www.tiktok.com/@rumahtanicoffee" target="_blank" rel="noopener">TikTok @rumahtanicoffee</a></div><p class="muted" style="margin-top:22px">Marketplace: tambahkan tautan toko resmi saat sudah tersedia.</p></div></div></section>
 </main><footer><div class="wrap foot"><b>RUMAH TANI COFFEE ROASTERS</b><span>© <span id="year"></span> Rumah Tani Coffee Roasters. All rights reserved.</span></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
 <script>
 const SETTINGS={whatsapp:"628117675171",address:"",currency:"IDR"};
 let products=[];
@@ -29,7 +30,25 @@ function waLink(p,size){const phone=SETTINGS.whatsapp.replace(/\D/g,'');const ms
 function render(cat='all'){const grid=document.getElementById('productGrid');const items=products.filter(p=>cat==='all'||p.category.includes(cat));grid.innerHTML=items.map(p=>`<article class="card"><img src="${p.image||'assets/coffee-placeholder.svg'}" alt="${p.name}"><div class="cardBody"><h3>${p.name}</h3><p class="muted">${p.description||''}</p><p class="muted">${[p.origin,p.process,p.notes].filter(Boolean).join(' • ')}</p><div class="priceRow"><select aria-label="Pilih berat" id="size-${p.id}"><option value="200">200 gr</option><option value="500">500 gr</option><option value="1000">1000 gr</option></select><span class="price" id="price-${p.id}">${rupiah(p.prices?.["200"])}</span></div><button class="btn" onclick="order('${p.id}')">Pesan via WhatsApp</button></div></article>`).join('')||'<p class="muted">Produk pada kategori ini belum tersedia.</p>';items.forEach(p=>document.getElementById('size-'+p.id).addEventListener('change',e=>document.getElementById('price-'+p.id).textContent=rupiah(p.prices?.[e.target.value])));}
 function order(id){const p=products.find(x=>x.id===id);const size=document.getElementById('size-'+id).value;window.open(waLink(p,size),'_blank','noopener')}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');render(b.dataset.cat)}));
-fetch('products.json').then(r=>r.json()).then(d=>{products=d;render()}).catch(()=>{document.getElementById('productGrid').textContent='Produk belum dapat dimuat. Pastikan products.json tersedia.'});
-fetch('settings.json').then(r=>r.json()).then(s=>{Object.assign(SETTINGS,s);document.getElementById('address').textContent=s.address||'Alamat usaha dapat ditambahkan di pengaturan website.';const url=s.whatsapp?'https://wa.me/'+s.whatsapp.replace(/\D/g,''):'https://wa.me/';['headerWa','contactWa'].forEach(id=>document.getElementById(id).href=url);}).catch(()=>{});
-document.getElementById('pdfLink').href='katalog-rumah-tani.pdf';document.getElementById('year').textContent=new Date().getFullYear();
+async function initSite(){
+ let loadedProducts=false, settings={};
+ if(window.RT_SUPABASE_URL&&!window.RT_SUPABASE_URL.includes('PASTE_')&&window.supabase){
+  try{const db=window.supabase.createClient(window.RT_SUPABASE_URL,window.RT_SUPABASE_ANON_KEY);
+   const [pr,sr]=await Promise.all([db.from('products').select('*').order('name'),db.from('site_settings').select('*').eq('id',1).maybeSingle()]);
+   if(!pr.error&&pr.data&&pr.data.length){products=pr.data;loadedProducts=true}
+   if(!sr.error&&sr.data)settings=sr.data;
+  }catch(e){console.warn('Supabase belum tersedia; memakai data lokal.',e)}
+ }
+ if(!loadedProducts){try{products=await fetch('products.json').then(r=>r.json())}catch(e){document.getElementById('productGrid').textContent='Produk belum dapat dimuat.'}}
+ render();
+ if(!Object.keys(settings).length){try{settings=await fetch('settings.json').then(r=>r.json())}catch(e){}}
+ Object.assign(SETTINGS,{whatsapp:settings.whatsapp||SETTINGS.whatsapp,address:settings.address||'',instagram:settings.instagram||'',tiktok:settings.tiktok||''});
+ document.getElementById('address').textContent=SETTINGS.address||'Alamat usaha dapat ditambahkan di pengaturan website.';
+ const url=SETTINGS.whatsapp?'https://wa.me/'+SETTINGS.whatsapp.replace(/\D/g,''):'https://wa.me/';
+ ['headerWa','contactWa'].forEach(id=>document.getElementById(id).href=url);
+ if(settings.catalog_pdf_url)document.getElementById('pdfLink').href=settings.catalog_pdf_url;
+ else document.getElementById('pdfLink').href='katalog-rumah-tani.pdf';
+}
+initSite();
+document.getElementById('year').textContent=new Date().getFullYear();
 </script></body></html>

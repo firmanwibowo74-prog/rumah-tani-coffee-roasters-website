@@ -28,3 +28,15 @@ Jangan menaruh password, token GitHub, atau rahasia apa pun di file JavaScript p
 6. Tunggu proses publikasi. URL biasanya `https://USERNAME.github.io/rumah-tani-coffee-roasters/`.
 
 GitHub Pages gratis untuk repository publik, tetapi tidak menjamin layanan selalu tersedia tanpa batas waktu. Domain khusus opsional dan biasanya berbayar.
+
+## Admin Dashboard (butuh Supabase Free)
+Dashboard admin tersedia di `admin.html`. Agar login, penyimpanan produk, dan upload foto/PDF benar-benar aktif:
+1. Buat project gratis di https://supabase.com/ dan salin Project URL serta publishable/anon key.
+2. Isi `supabase-config.js` dengan URL dan key tersebut. Key publik/anon boleh berada di frontend jika RLS aktif; JANGAN pernah gunakan `service_role` key.
+3. Di Supabase SQL Editor, jalankan isi `supabase-schema.sql`.
+4. Di Authentication > Users, buat akun admin dengan email dan password.
+5. Di Storage, buat bucket publik bernama `rumah-tani-media`. Atur policy agar hanya `authenticated` yang boleh upload/update/delete, sedangkan pembacaan file publik diperbolehkan.
+6. Upload seluruh file ke GitHub, lalu buka `https://USERNAME.github.io/REPOSITORY/admin.html` untuk login.
+7. Setelah database diisi, halaman publik akan membaca produk dan pengaturan dari Supabase; bila Supabase belum dikonfigurasi, halaman publik memakai JSON lokal.
+
+Penting: RLS policy pada schema ini mengizinkan semua akun yang berhasil login sebagai authenticated mengelola konten. Jangan aktifkan pendaftaran publik (Sign up) untuk pengunjung. Buat akun admin sendiri melalui dashboard Supabase. Untuk keamanan yang lebih ketat, batasi akses admin berdasarkan email/role.
